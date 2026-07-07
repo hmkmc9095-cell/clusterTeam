@@ -7,3 +7,5 @@ void widget_battery_draw(FrameBuffer &fb, int x, int y, int soc_pct) {
     // place "%" right after the digits: 6px/char at scale 1 (1/2/3-digit SOC).
     fb_text(fb, x + 66 + (soc_pct >= 100 ? 24 : soc_pct >= 10 ? 18 : 12), y, "%", 1);
 }
+
+printf("first push")
