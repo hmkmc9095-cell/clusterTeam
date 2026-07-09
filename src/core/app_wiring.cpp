@@ -44,11 +44,25 @@ static void hmi_update() {
 static void can_rx_update() { can_bus::poll_rx(); }
 
 static void display_update() {
-    fb.clear();
-    widget_speed_draw(fb,    10,  10, (int)state.speed_rpm);
-    widget_battery_draw(fb,  10, 120, (int)(state.soc * 100.0f));
-    widget_warnings_draw(fb, 250, 10, state.error1 != 0, state.hv_active);
-    widget_gear_draw(fb,     270, 110, gear_code(state.gear));
+    fb.clear(COLOR_BLACK);
+    widget_speed_draw(fb,    18,  24, (int)state.speed_rpm);
+    widget_battery_draw(fb,  18, 178, (int)(state.soc * 100.0f),
+                        state.pack_voltage, state.pack_current, state.bms_can_ok);
+
+    WarningInput warnings;
+    warnings.error1 = state.error1; warnings.error2 = state.error2; warnings.error3 = state.error3;
+    warnings.left_error1 = state.left_error1; warnings.left_error2 = state.left_error2; warnings.left_error3 = state.left_error3;
+    warnings.right_error1 = state.right_error1; warnings.right_error2 = state.right_error2; warnings.right_error3 = state.right_error3;
+    warnings.bms_fault = state.bms_fault;
+    warnings.hv_active = state.hv_active;
+    warnings.motor_can_ok = state.motor_can_ok;
+    warnings.bms_can_ok = state.bms_can_ok;
+    warnings.bms_fault_active = state.bms_fault_active;
+    warnings.soc_pct = (int)(state.soc * 100.0f);
+    warnings.pack_voltage = state.pack_voltage;
+    widget_warnings_draw(fb, 214, 16, warnings);
+
+    widget_gear_draw(fb, 252, 174, gear_code(state.gear));
     display_blit::show(fb);
 }
 
@@ -66,7 +80,3 @@ void modules_init() {
     can_bus::begin();
     display_blit::begin();
 }
-
-
-
-// 첫 push 예제

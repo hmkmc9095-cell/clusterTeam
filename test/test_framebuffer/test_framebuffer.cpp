@@ -6,8 +6,15 @@ void test_pixel_set_get(void) {
     TEST_ASSERT_FALSE(fb.get(10, 10));
     fb.pixel(10, 10, true);
     TEST_ASSERT_TRUE(fb.get(10, 10));
+    TEST_ASSERT_EQUAL_HEX16(COLOR_WHITE, fb.get_color(10, 10));
     fb.pixel(10, 10, false);
     TEST_ASSERT_FALSE(fb.get(10, 10));
+}
+void test_color_pixel(void) {
+    FrameBuffer fb; fb.clear();
+    fb.pixel(3, 4, COLOR_RED);
+    TEST_ASSERT_TRUE(fb.get(3, 4));
+    TEST_ASSERT_EQUAL_HEX16(COLOR_RED, fb.get_color(3, 4));
 }
 void test_clip_out_of_bounds(void) {
     FrameBuffer fb; fb.clear();
@@ -36,6 +43,7 @@ void tearDown(void) {}
 int main(int, char **) {
     UNITY_BEGIN();
     RUN_TEST(test_pixel_set_get);
+    RUN_TEST(test_color_pixel);
     RUN_TEST(test_clip_out_of_bounds);
     RUN_TEST(test_rect_outline);
     RUN_TEST(test_bar_fills_proportional);

@@ -9,11 +9,23 @@ void test_cluster_cmd_id(void) { TEST_ASSERT_EQUAL_HEX32(0x1801D0C0, CAN_ID_CLUS
 void test_feedback_ids(void) {
     TEST_ASSERT_EQUAL_HEX32(0x1801D0EF, CAN_ID_FB1_L);
     TEST_ASSERT_EQUAL_HEX32(0x1802D0EF, CAN_ID_FB2_L);
+    TEST_ASSERT_EQUAL_HEX32(0x180117EF, CAN_ID_METER1_L);
+    TEST_ASSERT_EQUAL_HEX32(0x180217F0, CAN_ID_METER2_R);
 }
 void test_decode_voltage(void) { TEST_ASSERT_FLOAT_WITHIN(0.01f, 48.0f, raw_to_voltage(480)); }   // 0.1V/bit
 void test_decode_current(void) { TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, raw_to_current(32000)); }    // 0.1A/bit, -3200
 void test_decode_temp(void)    { TEST_ASSERT_EQUAL_INT(25, raw_to_temp(65)); }                       // 1C/bit, -40
 void test_decode_speed(void)   { TEST_ASSERT_EQUAL_INT(0, raw_to_speed(32000)); }                    // 1rpm/bit, -32000
+void test_decode_meter_speed(void) { TEST_ASSERT_EQUAL_INT(0, raw_to_meter_speed(32000)); }
+
+void test_daly_ids_and_scaling(void) {
+    TEST_ASSERT_EQUAL_HEX32(0x18900140, daly_request_id(DALY_DATA_SOC_CURRENT_VOLTAGE));
+    TEST_ASSERT_EQUAL_HEX32(0x18904001, daly_response_id(DALY_DATA_SOC_CURRENT_VOLTAGE));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 50.4f, daly_raw_to_voltage(504));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, daly_raw_to_current(30000));
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.5f, daly_raw_to_soc(500));
+    TEST_ASSERT_EQUAL_INT(25, daly_raw_to_temp(65));
+}
 
 void test_encode_gear_and_mode(void) {
     uint8_t out[8];
@@ -40,6 +52,8 @@ int main(int, char **) {
     RUN_TEST(test_decode_current);
     RUN_TEST(test_decode_temp);
     RUN_TEST(test_decode_speed);
+    RUN_TEST(test_decode_meter_speed);
+    RUN_TEST(test_daly_ids_and_scaling);
     RUN_TEST(test_encode_gear_and_mode);
     RUN_TEST(test_encode_paddock_bit);
     return UNITY_END();
